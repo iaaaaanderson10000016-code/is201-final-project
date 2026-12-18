@@ -1,0 +1,55 @@
+
+body {
+    background-color: #f3f6f8;
+    color: #243447;
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.hero {
+    background-color: #173b57;
+    color: white;
+    text-align: center;
+    padding: 35px;
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.card {
+    background-color: white;
+    padding: 25px;
+    margin: 20px 0;
+    border-left: 5px solid #c43b47;
+    border-radius: 8px;
+}
+
+.media-box {
+    text-align: center;
+    margin: 25px auto;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+}
+
+a {
+    color: #126b85;
+}
+
+nav a {
+    color: white;
+    margin: 0 12px;
+}
+
+.video-frame {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: none;
+}

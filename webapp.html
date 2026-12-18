@@ -1,11 +1,391 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Croatian Language Passport</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f3f6f8;
+            color: #243447;
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        header {
+            background: #173b57;
+            color: white;
+            text-align: center;
+            padding: 30px 15px;
+        }
+
+        header h1 {
+            margin-bottom: 5px;
+        }
+
+        nav a {
+            color: white;
+            margin: 0 12px;
+        }
+
+        .game {
+            max-width: 650px;
+            margin: 35px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            border-top: 6px solid #c43b47;
+            box-shadow: 0 4px 20px #00000012;
+            text-align: center;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .progress {
+            background: #e4e9ed;
+            border-radius: 20px;
+            height: 12px;
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+
+        #progressFill {
+            height: 100%;
+            background: #c43b47;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        #word {
+            color: #173b57;
+            font-size: 36px;
+            margin: 25px 0;
+        }
+
+        .answers {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        button {
+            padding: 14px;
+            border-radius: 8px;
+            border: 2px solid #d9e1e7;
+            background: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover:not(:disabled) {
+            background: #eaf1f6;
+        }
+
+        button:disabled {
+            cursor: default;
+        }
+
+        .correct {
+            background: #d4edda !important;
+            border-color: #258347;
+        }
+
+        .incorrect {
+            background: #f8d7da !important;
+            border-color: #c43b47;
+        }
+
+        .action {
+            background: #173b57;
+            color: white;
+            border: none;
+            margin-top: 20px;
+        }
+
+        .action:hover:not(:disabled) {
+            background: #28618c;
+        }
+
+        #feedback {
+            min-height: 30px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .hint {
+            color: #a43842;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            margin: 30px;
+            color: #627381;
+        }
+
+        @media (max-width: 480px) {
+            .answers {
+                grid-template-columns: 1fr;
+            }
+
+            .game {
+                margin: 15px;
+                padding: 20px;
+            }
+        }
+    </style>
 </head>
+
 <body>
-    
+
+<header>
+    <h1>🇭🇷 Croatian Language Passport</h1>
+    <p>How well do you know Croatian?</p>
+
+    <nav>
+        <a href="fromscratch.html">Explore Zagreb</a>
+        <a href="index.html">My Website</a>
+    </nav>
+</header>
+
+<main class="game">
+    <div class="stats">
+        <span id="questionCount">Question 1 / 10</span>
+        <span id="score">Score: 0</span>
+    </div>
+
+    <div class="progress">
+        <div id="progressFill"></div>
+    </div>
+
+    <div id="questionArea">
+        <p>What does this Croatian word or phrase mean?</p>
+        <h2 id="word"></h2>
+
+        <div class="answers" id="answers"></div>
+
+        <p id="feedback" aria-live="polite"></p>
+        <p id="hintText" class="hint"></p>
+
+        <button id="hintButton" onclick="showHint()">
+            💡 Get a Hint (-5 possible points)
+        </button>
+
+        <button class="action" id="nextButton"
+                onclick="nextQuestion()" hidden>
+            Next Question →
+        </button>
+    </div>
+
+    <div id="results" hidden>
+        <h2>🎉 Challenge Complete!</h2>
+        <h1 id="finalScore"></h1>
+        <p id="finalMessage"></p>
+        <button class="action" onclick="startGame()">
+            Play Again
+        </button>
+    </div>
+</main>
+
+<footer>
+    Made with love for Croatia 🇭🇷
+</footer>
+
+<script>
+    // Each Croatian word has its English translation.
+    // Add your own vocabulary to personalize the game!
+
+    const vocabulary = [
+        { croatian: "Hvala", english: "Thank you" },
+        { croatian: "Dobro jutro", english: "Good morning" },
+        { croatian: "Laku noć", english: "Good night" },
+        { croatian: "Prijatelj", english: "Friend" },
+        { croatian: "Knjiga", english: "Book" },
+        { croatian: "More", english: "Sea" },
+        { croatian: "Kiša", english: "Rain" },
+        { croatian: "Kruh", english: "Bread" },
+        { croatian: "Vlak", english: "Train" },
+        { croatian: "Tramvaj", english: "Tram" },
+        { croatian: "Kava", english: "Coffee" },
+        { croatian: "Otok", english: "Island" },
+        { croatian: "Trg", english: "Square" },
+        { croatian: "Evo ga!", english: "Here it is!" },
+        { croatian: "Svaka čast!", english: "Well done!" },
+        { croatian: "Tako je!", english: "That's right!" },
+
+
+    ];
+
+    let questions = [];
+    let current = 0;
+    let score = 0;
+    let hintUsed = false;
+    let answered = false;
+
+    function shuffle(array) {
+        return [...array].sort(() => Math.random() - 0.5);
+    }
+
+    function startGame() {
+        questions = shuffle(vocabulary).slice(0, 10);
+        current = 0;
+        score = 0;
+
+        document.getElementById("questionArea").hidden = false;
+        document.getElementById("results").hidden = true;
+
+        displayQuestion();
+    }
+
+    function displayQuestion() {
+        answered = false;
+        hintUsed = false;
+
+        const question = questions[current];
+
+        document.getElementById("word").textContent =
+            question.croatian;
+
+        document.getElementById("questionCount").textContent =
+            `Question ${current + 1} / ${questions.length}`;
+
+        document.getElementById("score").textContent =
+            `Score: ${score}`;
+
+        document.getElementById("progressFill").style.width =
+            `${(current / questions.length) * 100}%`;
+
+        document.getElementById("feedback").textContent = "";
+        document.getElementById("hintText").textContent = "";
+        document.getElementById("nextButton").hidden = true;
+        document.getElementById("hintButton").hidden = false;
+
+        const wrongAnswers = shuffle(
+            vocabulary
+                .filter(item => item.english !== question.english)
+                .map(item => item.english)
+        ).slice(0, 3);
+
+        const choices = shuffle([
+            question.english,
+            ...wrongAnswers
+        ]);
+
+        const container = document.getElementById("answers");
+        container.innerHTML = "";
+
+        choices.forEach(choice => {
+            const button = document.createElement("button");
+
+            button.textContent = choice;
+            button.onclick = () => checkAnswer(choice, button);
+
+            container.appendChild(button);
+        });
+    }
+
+    function showHint() {
+        if (answered || hintUsed) return;
+
+        hintUsed = true;
+
+        const answer = questions[current].english;
+
+        document.getElementById("hintText").textContent =
+            `Hint: The English answer starts with "${answer[0]}".`;
+
+        document.getElementById("hintButton").hidden = true;
+    }
+
+    function checkAnswer(choice, selectedButton) {
+        if (answered) return;
+
+        answered = true;
+
+        const correctAnswer = questions[current].english;
+        const buttons = document.querySelectorAll("#answers button");
+
+        buttons.forEach(button => {
+            button.disabled = true;
+
+            if (button.textContent === correctAnswer) {
+                button.classList.add("correct");
+            }
+        });
+
+        if (choice === correctAnswer) {
+            const points = hintUsed ? 5 : 10;
+            score += points;
+
+            document.getElementById("feedback").textContent =
+                `Točno! Correct! +${points} points`;
+        } else {
+            selectedButton.classList.add("incorrect");
+
+            document.getElementById("feedback").textContent =
+                `Not quite! The correct answer is "${correctAnswer}".`;
+        }
+
+        document.getElementById("score").textContent =
+            `Score: ${score}`;
+
+        document.getElementById("hintButton").hidden = true;
+
+        const nextButton = document.getElementById("nextButton");
+        nextButton.hidden = false;
+
+        nextButton.textContent =
+            current === questions.length - 1
+                ? "See My Results →"
+                : "Next Question →";
+    }
+
+    function nextQuestion() {
+        current++;
+
+        if (current < questions.length) {
+            displayQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById("questionArea").hidden = true;
+        document.getElementById("results").hidden = false;
+        document.getElementById("progressFill").style.width = "100%";
+
+        document.getElementById("finalScore").textContent =
+            `${score} / ${questions.length * 10} Points`;
+
+        let message;
+
+        if (score >= 80) {
+            message = "Odlično! You're a Croatian language champion!";
+        } else if (score >= 50) {
+            message = "Bravo! You're making great progress!";
+        } else {
+            message = "Samo polako! Keep practicing your Croatian!";
+        }
+
+        document.getElementById("finalMessage").textContent =
+            message;
+    }
+
+    startGame();
+</script>
+
 </body>
 </html>
